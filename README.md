@@ -97,6 +97,68 @@ export LONG_VIDEO_DIR=/path/to/Reflect-R1-data/long
 
 The JSON `video_path` fields are organized with `short/` and `long/` roots. See [docs/training.md](docs/training.md) for local path preparation details.
 
+### 🧪 Public Testing
+
+The repository also provides a dataset-agnostic public testing entry built on the three-stage Reflect-R1 inference flow and fixed to the `v3_test` prompt.
+
+The test entry expects each record to already contain a local `video_path`. It does not rewrite dataset prefixes at runtime.
+
+If you want to test with the released RL splits, first localize the released JSON file:
+
+```bash
+python scripts/open_source/prepare_reflect_r1_data.py localize \
+  --input /path/to/Reflect-R1-data/data/reflect_r1_rl_30k_short.json \
+  --output /tmp/reflect_r1_rl_30k_short.local.json \
+  --short-dir "${SHORT_VIDEO_DIR}" \
+  --long-dir "${LONG_VIDEO_DIR}"
+
+python scripts/open_source/prepare_reflect_r1_data.py validate \
+  --input /tmp/reflect_r1_rl_30k_short.local.json \
+  --must-exist
+```
+
+Then start the temporal evidence server and launch the public test entry.
+
+Official single-GPU run:
+
+```bash
+export MODEL_PATH=/path/to/model-or-checkpoint
+export QUESTION_FILE=/tmp/reflect_r1_rl_30k_short.local.json
+export OUTPUT_DIR=/path/to/output_dir
+export SIGLIP_URL=grpc://127.0.0.1:52000
+export CUDA_VISIBLE_DEVICES=0
+export NPROC_PER_NODE=1
+export USE_VLLM=True
+export NUM_DATA_WORKERS=4
+export TOTAL_VIDEO_TOKENS=24000
+export MAX_FRAMES=768
+export MIN_TOKENS=16
+export MAX_TOKENS=256
+
+bash test_scrips/run_reflect_r1_v3_test.sh
+```
+
+Official 8-GPU run:
+
+```bash
+export MODEL_PATH=/path/to/model-or-checkpoint
+export QUESTION_FILE=/tmp/reflect_r1_rl_30k_short.local.json
+export OUTPUT_DIR=/path/to/output_dir
+export SIGLIP_URL=grpc://127.0.0.1:52000
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export NPROC_PER_NODE=8
+export USE_VLLM=True
+export NUM_DATA_WORKERS=4
+export TOTAL_VIDEO_TOKENS=24000
+export MAX_FRAMES=768
+export MIN_TOKENS=16
+export MAX_TOKENS=256
+
+bash test_scrips/run_reflect_r1_v3_test.sh
+```
+
+The SigLIP server must be running before this step. The merged prediction file is written to `${OUTPUT_DIR}.jsonl`. The expected question-file schema and all available overrides are documented in [test_scrips/README.md](test_scrips/README.md).
+
 ### 🏗️ Cold-Start SFT
 
 Cold-start SFT teaches the model the structured reflection format. The full run is a multi-node multi-GPU job designed for 2 H200 nodes.
