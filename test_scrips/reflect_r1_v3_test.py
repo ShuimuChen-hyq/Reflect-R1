@@ -4,7 +4,7 @@ import os
 import torch
 import torch.distributed as dist
 import tqdm
-from torch.utils.data import DataLoader, DistributedSampler
+from torch.utils.data import DataLoader, Subset
 from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
 try:
@@ -25,6 +25,7 @@ from test_scrips.message_utils import (
     build_reflection_messages_v3,
     build_visual_trace_batch,
 )
+from test_scrips.runtime_utils import get_rank_indices, prepare_rank_output_dir
 
 
 def normalize_tool_name_list(tool_name_list):
@@ -249,21 +250,18 @@ def main(
         model, processor = setup_model(model_base, lora_checkpoint)
         sampling_params = None
 
-    sampler = DistributedSampler(
-        dataset,
-        num_replicas=world_size,
-        rank=rank,
-        shuffle=False,
-    )
+    prepare_rank_output_dir(save_path, rank)
+    dist.barrier()
+
+    rank_dataset = Subset(dataset, get_rank_indices(len(dataset), rank, world_size))
     dataloader = DataLoader(
-        dataset,
+        rank_dataset,
         batch_size=batch_size,
-        sampler=sampler,
+        shuffle=False,
         num_workers=num_data_workers,
         collate_fn=lambda x: x,
     )
 
-    os.makedirs(save_path, exist_ok=True)
     local_save_path = os.path.join(save_path, f"rank{rank}.jsonl")
 
     with open(local_save_path, "w", encoding="utf-8") as writer:

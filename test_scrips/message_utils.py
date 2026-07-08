@@ -1,3 +1,6 @@
+from reflect_r1.prompt.formatting import format_options
+
+
 REFLECT_PROMPT_WITH_TOOLS = (
     "The interaction history above presents two distinct analysis phases:\n"
     "- Phase 1 (S1): Initial Answer. (Derived from the full video and tool-retrieved frames.)\n"
@@ -19,7 +22,7 @@ VISUAL_TRACE_PROMPT = (
     "You must ALWAYS conduct thorough reasoning inside <think> and </think> tags BEFORE answering the question.\n"
     "Provide your answer within <answer> </answer> tags. Your answer should be supported by evidence from the given frame.\n"
     "When you don't have enough visual information, please say 'I don't know'.\n"
-    "Your output must follow the format: <think>Your reasoning process</think><answer>Your answer</answer>"
+    "Your output must follow the format: <think>Your reasoning process</think><answer>Your answer</answer>\n"
     "Question: {question}\n"
     "Options:\n{options}\n"
     "Answer with the option's letter from the given choices within <answer> </answer> tags.\n"
@@ -64,7 +67,7 @@ def build_visual_trace_batch(batch_messages, questions_batch, options_batch):
                 "type": "text",
                 "text": VISUAL_TRACE_PROMPT.format(
                     question=question,
-                    options=options,
+                    options=format_options(options),
                 ),
             }
         )
@@ -133,7 +136,7 @@ def build_reflection_messages_v3(
                         "type": "text",
                         "text": REFLECT_PROMPT_WITH_TOOLS.format(
                             question=question,
-                            options=options,
+                            options=format_options(options),
                             duration=duration,
                         ),
                     }

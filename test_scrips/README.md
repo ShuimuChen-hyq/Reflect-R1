@@ -22,7 +22,7 @@ Notes:
 
 - `video_path` or `video` is required.
 - `question` is required.
-- `options` should be the full list of answer candidates.
+- `options` can be either a newline-separated string or a list of answer candidates.
 - `duration` is optional. If omitted, the loader estimates it from the video.
 - The file must already contain local video paths. This entry does not rewrite prefixes.
 
@@ -100,3 +100,4 @@ ${OUTPUT_DIR}.jsonl
 ```
 
 The launcher also writes one per-rank shard under `${OUTPUT_DIR}/rank*.jsonl`.
+Stale rank shards and the previous merged `${OUTPUT_DIR}.jsonl` are cleared at the start of each run.
