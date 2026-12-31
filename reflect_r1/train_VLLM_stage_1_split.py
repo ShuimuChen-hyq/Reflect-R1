@@ -159,19 +159,22 @@ def main(script_args, training_args, model_args):
         "max_pixels": script_args.max_per_frame_tokens * 28 * 28,
         "max_frames": script_args.max_frames,
     }
+    data_seed = training_args.data_seed if training_args.data_seed is not None else training_args.seed
     train_dataset = LazyVLDataset(script_args.train_data_path,
                                   script_args.video_folder,
                                   prompt_template=script_args.prompt_template,
                                   tool_name_list=script_args.tool_name_list,
                                   video_kwargs=video_kwargs,
-                                  append_time_instruction=script_args.append_time_instruction)
+                                  append_time_instruction=script_args.append_time_instruction,
+                                  data_seed=data_seed)
     eval_dataset = LazyVLDataset(script_args.eval_data_path,
                                  script_args.video_folder,
                                  model_name_or_path=model_args.model_name_or_path,
                                  prompt_template=script_args.prompt_template,
                                  tool_name_list=script_args.tool_name_list,
                                  video_kwargs=video_kwargs,
-                                 append_time_instruction=script_args.append_time_instruction) if script_args.eval_data_path else None
+                                 append_time_instruction=script_args.append_time_instruction,
+                                 data_seed=data_seed) if script_args.eval_data_path else None
     if script_args.tool_name_list:
         video_interaction = VideoInteraction(model=None,
                                              processor=None,

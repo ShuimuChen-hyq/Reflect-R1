@@ -119,6 +119,7 @@ class LazyVLDataset(torch.utils.data.Dataset):
                  video_kwargs: dict = {},
                  cache_video_kwargs: dict = {},
                  append_time_instruction: bool = False,
+                 data_seed: int = 42,
                 ):
         super(LazyVLDataset, self).__init__()
         self.data_root = data_root
@@ -138,7 +139,7 @@ class LazyVLDataset(torch.utils.data.Dataset):
         rank0_print(f"Video kwargs: {self.video_kwargs}")
         rank0_print(f"Cache video kwargs: {self.cache_video_kwargs}")
         if data_path.endswith(".yaml"):
-            dataset_info = parse_dataset_yaml(data_path) ## 执行这个数据集合并
+            dataset_info = parse_dataset_yaml(data_path, seed=data_seed) ## 执行这个数据集合并
             self.list_data_dict = dataset_info["data_dict_list"]
             json_file_list = dataset_info["json_file_list"]
             rank0_print(f"Loaded {len(self.list_data_dict)} samples from {json_file_list}")

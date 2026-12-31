@@ -25,7 +25,7 @@ def save_jsonl(data, file_path):
         for line in data:
             f.write(json.dumps(line, ensure_ascii=False) + '\n')
 
-def parse_dataset_yaml(data_path):
+def parse_dataset_yaml(data_path, seed=42):
     """
     # file should be in the format of:
     # datasets:
@@ -37,6 +37,7 @@ def parse_dataset_yaml(data_path):
     #     sampling_strategy: random:999
     """
 
+    rng = random.Random(seed) if seed is not None else random
     json_file_list = []
     data_dict_list = []
     with open(data_path, "r") as file:
@@ -75,14 +76,14 @@ def parse_dataset_yaml(data_path):
         elif sampling_strategy == "end" and sampling_number is not None:
             cur_data_dict = cur_data_dict[-sampling_number:]
         elif sampling_strategy == "random" and sampling_number is not None:
-            random.shuffle(cur_data_dict)
+            rng.shuffle(cur_data_dict)
             cur_data_dict = cur_data_dict[:sampling_number]
 
         rank0_print(f"Loaded {len(cur_data_dict)} samples from {json_path}")
         data_dict_list.extend(cur_data_dict)
 
     # 混合所有数据源，避免顺序训练导致灾难性遗忘
-    random.shuffle(data_dict_list)
+    rng.shuffle(data_dict_list)
     rank0_print(f"Shuffled {len(data_dict_list)} samples from {len(json_file_list)} datasets")
 
     return {
